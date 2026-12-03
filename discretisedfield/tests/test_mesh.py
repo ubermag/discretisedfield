@@ -455,7 +455,7 @@ def test_indices_coordinates_iter(p1, p2, n, length):
         assert isinstance(index, tuple)
         assert len(index) == mesh.region.ndim
         assert all(isinstance(i, numbers.Integral) for i in index)
-        assert all([0 <= i <= j for i, j in zip(index, n)])
+        assert all([0 <= i <= j for i, j in zip(index, n, strict=True)])
 
     assert isinstance(mesh.__iter__(), types.GeneratorType)
     assert len(list(mesh)) == length
@@ -463,7 +463,7 @@ def test_indices_coordinates_iter(p1, p2, n, length):
         assert isinstance(point, np.ndarray)
         assert len(point) == mesh.region.ndim
         assert all(isinstance(i, numbers.Real) for i in point)
-        assert all([0 <= i <= j for i, j in zip(point, p2)])
+        assert all([0 <= i <= j for i, j in zip(point, p2, strict=True)])
 
 
 @pytest.mark.parametrize(

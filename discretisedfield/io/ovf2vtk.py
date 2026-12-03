@@ -34,7 +34,7 @@ def ovf2vtk():
         # automatically.
         args.output = [f"{filename[:-4]}.vtk" for filename in args.input]
 
-    for input_file, output_file in zip(args.input, args.output):
+    for input_file, output_file in zip(args.input, args.output, strict=True):
         field = df.Field.from_file(input_file)
         field.to_file(output_file)
 

@@ -399,7 +399,7 @@ class Field(_FieldIO):
             # update vdim mapping with new vdim names
             self.vdim_mapping = {
                 new_vdim: self.vdim_mapping[old_vdim]
-                for new_vdim, old_vdim in zip(vdims, old_vdims)
+                for new_vdim, old_vdim in zip(vdims, old_vdims, strict=True)
             }
 
     @property
@@ -581,7 +581,7 @@ class Field(_FieldIO):
             if self.nvdim == 1:
                 vdim_mapping = {}
             elif self.nvdim == self.mesh.region.ndim:
-                vdim_mapping = dict(zip(self.vdims, self.mesh.region.dims))
+                vdim_mapping = dict(zip(self.vdims, self.mesh.region.dims, strict=True))
             else:
                 vdim_mapping = {}
         elif not isinstance(vdim_mapping, dict):
@@ -3174,7 +3174,7 @@ class Field(_FieldIO):
             submesh.index2point((0,) * submesh.region.ndim)
         )
         index_max = np.add(index_min, submesh.n)
-        slices = [slice(i, j) for i, j in zip(index_min, index_max)]
+        slices = [slice(i, j) for i, j in zip(index_min, index_max, strict=True)]
         return self.__class__(
             submesh,
             nvdim=self.nvdim,
@@ -3426,6 +3426,7 @@ class Field(_FieldIO):
         for dim, setter in zip(
             self.mesh.region.dims,
             [rgrid.SetXCoordinates, rgrid.SetYCoordinates, rgrid.SetZCoordinates],
+            strict=True,
         ):
             setter(
                 vns.numpy_to_vtk(np.fromiter(getattr(self.mesh.vertices, dim), float))
@@ -3584,7 +3585,9 @@ class Field(_FieldIO):
         """
         key_dims = {
             dim: hv_key_dim(coords, unit)
-            for dim, unit in zip(self.mesh.region.dims, self.mesh.region.units)
+            for dim, unit in zip(
+                self.mesh.region.dims, self.mesh.region.units, strict=True
+            )
             if len(coords := getattr(self.mesh.cells, dim)) > 1
         }
         if self.nvdim > 1:
@@ -3873,7 +3876,7 @@ class Field(_FieldIO):
                 new_vdims = [f"ft_{vdim}" for vdim in self.vdims]
             # vdim mapping
             new_vdim_mapping = {}
-            for vdim, new_vdim in zip(self.vdims, new_vdims):
+            for vdim, new_vdim in zip(self.vdims, new_vdims, strict=True):
                 if vdim in self.vdim_mapping:
                     if ifftn:
                         new_vdim_mapping[new_vdim] = (
@@ -3988,7 +3991,7 @@ class Field(_FieldIO):
                         vdims=self.vdims,
                         vdim_mapping=self.vdim_mapping,
                     )
-                    for x, m in zip(result, mesh)
+                    for x, m in zip(result, mesh, strict=True)
                 )
             except Exception as e:
                 raise NotImplementedError() from e
@@ -4085,7 +4088,7 @@ class Field(_FieldIO):
 
         data_array_coords = {axis: getattr(self.mesh.cells, axis) for axis in axes}
 
-        geo_units_dict = dict(zip(axes, self.mesh.region.units))
+        geo_units_dict = dict(zip(axes, self.mesh.region.units, strict=True))
 
         if self.nvdim > 1:
             data_array_dims = axes + ("vdims",)
@@ -4246,12 +4249,14 @@ class Field(_FieldIO):
         p1 = (
             xa.attrs["pmin"]
             if "pmin" in xa.attrs
-            else [xa[i].values[0] - c / 2 for i, c in zip(dims_list, cell)]
+            else [xa[i].values[0] - c / 2 for i, c in zip(dims_list, cell, strict=True)]
         )
         p2 = (
             xa.attrs["pmax"]
             if "pmax" in xa.attrs
-            else [xa[i].values[-1] + c / 2 for i, c in zip(dims_list, cell)]
+            else [
+                xa[i].values[-1] + c / 2 for i, c in zip(dims_list, cell, strict=True)
+            ]
         )
 
         if any("units" not in xa[i].attrs for i in dims_list):
@@ -4308,7 +4313,7 @@ class Field(_FieldIO):
         # will only be called on user input
         # dtype must be specified by the user for complex values
         array = np.empty((*mesh.n, nvdim), dtype=dtype)
-        for index, point in zip(mesh.indices, mesh):
+        for index, point in zip(mesh.indices, mesh, strict=True):
             # Conversion to array and reshaping is required for numpy >= 1.24
             # and for certain inputs, e.g. a tuple of numpy arrays which can e.g. occur
             # for 1d vector fields.

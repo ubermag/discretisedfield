@@ -306,9 +306,9 @@ class Hv:
         self._check_n(n)
 
         def _plot(*values):
-            data = self.callback(**dict(zip(dyn_kdims, values)))
+            data = self.callback(**dict(zip(dyn_kdims, values, strict=True)))
             data = self._filter_values(
-                data, roi, kdims, dyn_kdims=dict(zip(dyn_kdims, values))
+                data, roi, kdims, dyn_kdims=dict(zip(dyn_kdims, values, strict=True))
             )
             data = self._resample(data, kdims, n)
             plot = hv.Image(data=data, kdims=kdims).opts(**kwargs)
@@ -482,9 +482,9 @@ class Hv:
             # use_color and cdim have to be defined in here; otherwise an
             # UnboundLocalError is raised
             # roi, n, kdims, dyn_kdims, arrow_x, arrow_y, and kwargs work fine
-            data = self.callback(**dict(zip(dyn_kdims, values)))
+            data = self.callback(**dict(zip(dyn_kdims, values, strict=True)))
             data = self._filter_values(
-                data, roi, kdims, dyn_kdims=dict(zip(dyn_kdims, values))
+                data, roi, kdims, dyn_kdims=dict(zip(dyn_kdims, values, strict=True))
             )
             data = self._resample(data, kdims, n)
 
@@ -738,7 +738,7 @@ class Hv:
         # a new xarray but no dimensions are provided.
         vals = {
             dim: np.linspace(array[dim].min().item(), array[dim].max().item(), ni)
-            for dim, ni in zip(kdims, n)
+            for dim, ni in zip(kdims, n, strict=True)
         }
         resampled = array.sel(**vals, method="nearest")
         resampled = resampled.assign_coords(vals)

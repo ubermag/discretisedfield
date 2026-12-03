@@ -87,6 +87,7 @@ class K3dMesh:
             for sublist in zip(
                 np.divide(self.mesh.region.pmin, multiplier),
                 np.divide(self.mesh.region.pmax, multiplier),
+                strict=True,
             )
             for i in sublist
         ]
@@ -97,7 +98,9 @@ class K3dMesh:
 
         plot.axes = [
             rf"{dim}\,(\text{{{uu.rsi_prefixes[multiplier]}{unit}}})"
-            for dim, unit in zip(self.mesh.region.dims, self.mesh.region.units)
+            for dim, unit in zip(
+                self.mesh.region.dims, self.mesh.region.units, strict=True
+            )
         ]
 
     def subregions(
@@ -184,6 +187,7 @@ class K3dMesh:
             for sublist in zip(
                 np.divide(self.mesh.region.pmin, multiplier),
                 np.divide(self.mesh.region.pmax, multiplier),
+                strict=True,
             )
             for i in sublist
         ]
@@ -194,5 +198,7 @@ class K3dMesh:
 
         plot.axes = [
             rf"{dim}\,(\text{{{uu.rsi_prefixes[multiplier]}{unit}}})"
-            for dim, unit in zip(self.mesh.region.dims, self.mesh.region.units)
+            for dim, unit in zip(
+                self.mesh.region.dims, self.mesh.region.units, strict=True
+            )
         ]

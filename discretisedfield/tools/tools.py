@@ -696,8 +696,8 @@ def _demag_tensor_field_based(mesh):
         Demag tensor in Fourier space.
 
     """
-    p1 = [(-i + 1) * j - j / 2 for i, j in zip(mesh.n, mesh.cell)]
-    p2 = [(i - 1) * j + j / 2 for i, j in zip(mesh.n, mesh.cell)]
+    p1 = [(-i + 1) * j - j / 2 for i, j in zip(mesh.n, mesh.cell, strict=True)]
+    p2 = [(i - 1) * j + j / 2 for i, j in zip(mesh.n, mesh.cell, strict=True)]
     n = [2 * i - 1 for i in mesh.n]
     mesh_new = df.Mesh(p1=p1, p2=p2, n=n)
 
@@ -752,8 +752,8 @@ def demag_tensor(mesh):
 
     values = np.stack(_N(mesh)((xx, yy, zz)), axis=3)
 
-    p1 = [(-i + 1) * j - j / 2 for i, j in zip(mesh.n, mesh.cell)]
-    p2 = [(i - 1) * j + j / 2 for i, j in zip(mesh.n, mesh.cell)]
+    p1 = [(-i + 1) * j - j / 2 for i, j in zip(mesh.n, mesh.cell, strict=True)]
+    p2 = [(i - 1) * j + j / 2 for i, j in zip(mesh.n, mesh.cell, strict=True)]
     n = [2 * i - 1 for i in mesh.n]
     mesh_new = df.Mesh(p1=p1, p2=p2, n=n)
 
@@ -787,7 +787,10 @@ def demag_field(m, tensor):
         stacklevel=2,
     )
     m_pad = m.pad(
-        {d: (0, m.mesh.n[i] - 1) for d, i in zip(["x", "y", "z"], range(3))},
+        {
+            d: (0, m.mesh.n[i] - 1)
+            for d, i in zip(["x", "y", "z"], range(3), strict=True)
+        },
         mode="constant",
     )
     m_fft = m_pad.fftn()
