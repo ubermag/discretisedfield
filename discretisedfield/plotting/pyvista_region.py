@@ -89,7 +89,7 @@ class PyVistaRegion:
 
         bounds = tuple(
             val
-            for pair in zip(rescaled_region.pmin, rescaled_region.pmax)
+            for pair in zip(rescaled_region.pmin, rescaled_region.pmax, strict=True)
             for val in pair
         )
 
@@ -114,5 +114,5 @@ class PyVistaRegion:
     def _axis_labels(self, multiplier):
         return [
             rf"{dim} ({uu.rsi_prefixes[multiplier]}{unit})"
-            for dim, unit in zip(self.region.dims, self.region.units)
+            for dim, unit in zip(self.region.dims, self.region.units, strict=True)
         ]

@@ -114,7 +114,7 @@ class Line:
         self.data["r"] = np.linalg.norm(points - points[0, :], axis=1)
         for i, column in enumerate(point_columns):
             self.data[column] = points[..., i]
-        for i, column in zip(range(values.shape[-1]), value_columns):
+        for i, column in zip(range(values.shape[-1]), value_columns, strict=False):
             self.data[column] = values[..., i]
 
         # TODO this should be done in the setter
@@ -182,7 +182,9 @@ class Line:
             msg = f"Cannot change column names with a list of lenght {len(val)}."
             raise ValueError(msg)
 
-        self.data = self.data.rename(dict(zip(self.point_columns, val)), axis=1)
+        self.data = self.data.rename(
+            dict(zip(self.point_columns, val, strict=True)), axis=1
+        )
         self._point_columns = list(val)
 
     @property
@@ -239,7 +241,9 @@ class Line:
             msg = f"Cannot change column names with a list of lenght {len(val)}."
             raise ValueError(msg)
 
-        self.data = self.data.rename(dict(zip(self.value_columns, val)), axis=1)
+        self.data = self.data.rename(
+            dict(zip(self.value_columns, val, strict=True)), axis=1
+        )
         self._value_columns = list(val)
 
     @property
@@ -460,7 +464,7 @@ class Line:
 
         values = self.data["r"].to_numpy()
         labels = np.around(values / multiplier, decimals=2)
-        options = list(zip(labels, values))
+        options = list(zip(labels, values, strict=True))
         slider_description = f"r ({uu.rsi_prefixes[multiplier]}m):"
 
         return ipywidgets.SelectionRangeSlider(

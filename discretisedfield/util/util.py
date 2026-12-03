@@ -51,6 +51,6 @@ def rescale_xarray(array, multiplier):
         units = None
     array = array.assign_coords({i: array[i] / multiplier for i in "xyz"})
     if units:
-        for i, unit in zip("xyz", units):
+        for i, unit in zip("xyz", units, strict=True):
             array[i].attrs["units"] = prefix + unit
     return array

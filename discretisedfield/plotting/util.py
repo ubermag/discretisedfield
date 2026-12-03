@@ -22,7 +22,7 @@ hv_key_dim = collections.namedtuple("hv_key_dim", ["data", "unit"])
 
 
 def plot_line(ax, p1, p2, *args, **kwargs):
-    ax.plot(*zip(p1, p2), *args, **kwargs)
+    ax.plot(*zip(p1, p2, strict=True), *args, **kwargs)
 
 
 def plot_box(ax, pmin, pmax, *args, **kwargs):

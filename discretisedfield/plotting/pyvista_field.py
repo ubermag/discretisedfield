@@ -743,7 +743,7 @@ class PyVistaField:
         return [
             rf"{dim} ({uu.rsi_prefixes[multiplier]}{unit})"
             for dim, unit in zip(
-                self.field.mesh.region.dims, self.field.mesh.region.units
+                self.field.mesh.region.dims, self.field.mesh.region.units, strict=True
             )
         ]
 
@@ -752,7 +752,9 @@ class PyVistaField:
         # Bounds only needed due to bug in pyvista.
         # Usually we could just use add_axes but they were not plotted
         # over the full region.
-        bounds = tuple(val for pair in zip(region.pmin, region.pmax) for val in pair)
+        bounds = tuple(
+            val for pair in zip(region.pmin, region.pmax, strict=True) for val in pair
+        )
         box = pv.Box(bounds)
         plotter.add_mesh(box, opacity=0.0)
         plotter.show_grid(xtitle=label[0], ytitle=label[1], ztitle=label[2])

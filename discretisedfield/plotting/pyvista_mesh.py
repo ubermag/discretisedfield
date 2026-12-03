@@ -131,6 +131,7 @@ class PyVistaMesh:
                 for pair in zip(
                     rescaled_mesh.region.pmin,
                     rescaled_mesh.region.pmin + rescaled_mesh.cell,
+                    strict=True,
                 )
                 for val in pair
             )
@@ -141,7 +142,9 @@ class PyVistaMesh:
         # Bounds only needed due to axis bug
         bounds = tuple(
             val
-            for pair in zip(rescaled_mesh.region.pmin, rescaled_mesh.region.pmax)
+            for pair in zip(
+                rescaled_mesh.region.pmin, rescaled_mesh.region.pmax, strict=True
+            )
             for val in pair
         )
         box = pv.Box(bounds)
@@ -168,5 +171,7 @@ class PyVistaMesh:
     def _axis_labels(self, multiplier):
         return [
             rf"{dim} ({uu.rsi_prefixes[multiplier]}{unit})"
-            for dim, unit in zip(self.mesh.region.dims, self.mesh.region.units)
+            for dim, unit in zip(
+                self.mesh.region.dims, self.mesh.region.units, strict=True
+            )
         ]

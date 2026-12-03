@@ -522,7 +522,7 @@ class Mesh(_MeshIO):
             *(
                 np.linspace(pmin + cell / 2, pmax - cell / 2, n)
                 for pmin, pmax, cell, n in zip(
-                    self.region.pmin, self.region.pmax, self.cell, self.n
+                    self.region.pmin, self.region.pmax, self.cell, self.n, strict=True
                 )
             )
         )
@@ -562,7 +562,9 @@ class Mesh(_MeshIO):
         return vertices(
             *(
                 np.linspace(pmin, pmax, n + 1)
-                for pmin, pmax, n in zip(self.region.pmin, self.region.pmax, self.n)
+                for pmin, pmax, n in zip(
+                    self.region.pmin, self.region.pmax, self.n, strict=True
+                )
             )
         )
 
@@ -2055,7 +2057,7 @@ class Mesh(_MeshIO):
         values = np.arange(slider_min, slider_max + 1e-20, slider_step)
         labels = np.around(values / multiplier, decimals=3).tolist()
         values = values.tolist()
-        options = list(zip(labels, values))
+        options = list(zip(labels, values, strict=True))
 
         # Select middle element for slider value
         slider_value = values[int(self.n[axis] / 2)]
@@ -2164,7 +2166,7 @@ class Mesh(_MeshIO):
             self,
             nvdim=self.region.ndim,
             vdims=self.region.dims,
-            vdim_mapping=dict(zip(self.region.dims, self.region.dims)),
+            vdim_mapping=dict(zip(self.region.dims, self.region.dims, strict=True)),
         )
         for i, dim in enumerate(self.region.dims):
             cells = self.cells  # avoid re-computing cells

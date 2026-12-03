@@ -69,7 +69,7 @@ class K3dRegion:
         rescaled_region = self.region.scale(1 / multiplier)
         bounds = [
             i
-            for sublist in zip(rescaled_region.pmin, rescaled_region.pmax)
+            for sublist in zip(rescaled_region.pmin, rescaled_region.pmax, strict=True)
             for i in sublist
         ]
 
@@ -85,5 +85,5 @@ class K3dRegion:
     def _axis_labels(self, plot, multiplier):
         plot.axes = [
             rf"{dim}\,(\text{{{uu.rsi_prefixes[multiplier]}{unit}}})"
-            for dim, unit in zip(self.region.dims, self.region.units)
+            for dim, unit in zip(self.region.dims, self.region.units, strict=True)
         ]

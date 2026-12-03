@@ -143,6 +143,7 @@ class K3dField:
             for sublist in zip(
                 np.divide(self.data.mesh.region.pmin, multiplier),
                 np.divide(self.data.mesh.region.pmax, multiplier),
+                strict=True,
             )
             for i in sublist
         ]
@@ -154,7 +155,7 @@ class K3dField:
         plot.axes = [
             rf"{dim}\,(\text{{{uu.rsi_prefixes[multiplier]}{unit}}})"
             for dim, unit in zip(
-                self.data.mesh.region.dims, self.data.mesh.region.units
+                self.data.mesh.region.dims, self.data.mesh.region.units, strict=True
             )
         ]
 
@@ -302,6 +303,7 @@ class K3dField:
             for sublist in zip(
                 np.divide(self.data.mesh.region.pmin, multiplier),
                 np.divide(self.data.mesh.region.pmax, multiplier),
+                strict=True,
             )
             for i in sublist
         ]
@@ -313,7 +315,7 @@ class K3dField:
         plot.axes = [
             rf"{dim}\,(\text{{{uu.rsi_prefixes[multiplier]}{unit}}})"
             for dim, unit in zip(
-                self.data.mesh.region.dims, self.data.mesh.region.units
+                self.data.mesh.region.dims, self.data.mesh.region.units, strict=True
             )
         ]
 
@@ -464,7 +466,7 @@ class K3dField:
 
         coordinates, vectors, color_values = [], [], []
         norm_field = self.data.norm  # assigned to be computed only once
-        for point, value in zip(self.data.mesh, self.data):
+        for point, value in zip(self.data.mesh, self.data, strict=True):
             if norm_field(point) != 0:
                 coordinates.append(point)
                 vectors.append(value)
@@ -524,7 +526,7 @@ class K3dField:
         plot.axes = [
             rf"{dim}\,(\text{{{uu.rsi_prefixes[multiplier]}{unit}}})"
             for dim, unit in zip(
-                self.data.mesh.region.dims, self.data.mesh.region.units
+                self.data.mesh.region.dims, self.data.mesh.region.units, strict=True
             )
         ]
 

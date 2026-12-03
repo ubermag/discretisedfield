@@ -722,7 +722,7 @@ def test_vdims_vdim_mapping():
     f = df.Field(mesh, nvdim=3)
     assert f.vdim_mapping == {d: d for d in "xyz"}
     f.vdims = list("abc")
-    assert f.vdim_mapping == dict(zip("abc", "xyz"))
+    assert f.vdim_mapping == dict(zip("abc", "xyz", strict=True))
 
     # 2 vdims with manual mapping
     f = df.Field(mesh, nvdim=2, vdim_mapping={"x": "y", "y": "z"})
@@ -1953,7 +1953,7 @@ def test_grad(valid_mesh):
         f.grad.mean(),
         [
             0 if num == 1 else 2 * cent
-            for num, cent in zip(valid_mesh.n, valid_mesh.region.center)
+            for num, cent in zip(valid_mesh.n, valid_mesh.region.center, strict=True)
         ],
     )
 
@@ -1983,7 +1983,7 @@ def test_grad_exception(valid_mesh, nvdim):
 def test_div(valid_mesh):
     nvdim = valid_mesh.region.ndim
     vdims = ["v" + d for d in valid_mesh.region.dims]  # ensure unique vdims
-    vdim_mapping = dict(zip(vdims, valid_mesh.region.dims))
+    vdim_mapping = dict(zip(vdims, valid_mesh.region.dims, strict=True))
     f = df.Field(valid_mesh, nvdim=nvdim, vdims=vdims, vdim_mapping=vdim_mapping)
 
     assert isinstance(f.div, df.Field)
@@ -2013,7 +2013,9 @@ def test_div(valid_mesh):
         np.sum(
             [
                 0 if num == 1 else 2 * cent
-                for num, cent in zip(valid_mesh.n, valid_mesh.region.center)
+                for num, cent in zip(
+                    valid_mesh.n, valid_mesh.region.center, strict=True
+                )
             ]
         ),
     )
@@ -2035,7 +2037,7 @@ def test_div_exception(valid_mesh, nvdim):
             f.div  # noqa: B018
         # Incorect dictionary
         if nvdim > 1:
-            vdim_mapping = dict(zip(vdims, valid_mesh.region.dims))
+            vdim_mapping = dict(zip(vdims, valid_mesh.region.dims, strict=True))
             vdim_mapping[vdims[0]] = None
             f.vdim_mapping = vdim_mapping
             with pytest.raises(ValueError):
@@ -2095,7 +2097,7 @@ def test_curl():
 
     dims = ["a", "b", "c"]
     vdims = ["va", "vb", "vc"]
-    vdim_mapping = dict(zip(vdims, dims))
+    vdim_mapping = dict(zip(vdims, dims, strict=True))
 
     region = df.Region(p1=p1, p2=p2, dims=dims)
     mesh = df.Mesh(region=region, cell=cell)
@@ -2122,7 +2124,7 @@ def test_curl_exception(valid_mesh, nvdim):
             f.curl  # noqa: B018
 
         # Incorect dictionary
-        vdim_mapping = dict(zip(vdims, valid_mesh.region.dims))
+        vdim_mapping = dict(zip(vdims, valid_mesh.region.dims, strict=True))
         vdim_mapping[vdims[0]] = None
         f.vdim_mapping = vdim_mapping
         with pytest.raises(ValueError):
@@ -2817,7 +2819,7 @@ def test_to_vtk():
     # Test with different dims
     dims = ["a", "b", "c"]
     vdims = ["va", "vb", "vc"]
-    vdim_mapping = dict(zip(vdims, dims))
+    vdim_mapping = dict(zip(vdims, dims, strict=True))
 
     region = df.Region(p1=p1, p2=p2, dims=dims)
     mesh = df.Mesh(region=region, cell=cell)
@@ -2851,6 +2853,7 @@ def test_write_read_vtk(tmp_path):
         [1, 2, 3, 4],
         [1.2, (1, 2.5), (1e-3, -5e6, 5e6), np.random.random(4)],
         [None, ("m_mag", "m_phase"), None, list("abcd")],
+        strict=True,
     ):
         for repr in ["txt", "bin", "xml"]:
             f = df.Field(mesh, nvdim=nvdim, value=value, vdims=vdims)
@@ -3128,7 +3131,9 @@ def test_mpl_dimension_lightness(valid_mesh, nvdim):
         with pytest.raises(RuntimeError):
             field.mpl.lightness()
     elif nvdim == 3:
-        field.vdim_mapping = dict(zip(field.vdims, [*valid_mesh.region.dims, None]))
+        field.vdim_mapping = dict(
+            zip(field.vdims, [*valid_mesh.region.dims, None], strict=True)
+        )
         field.mpl.lightness()
     else:
         field.mpl.lightness()
@@ -3215,12 +3220,14 @@ def test_mpl_dimension_vector(valid_mesh, nvdim):
             field.mpl.vector()
     else:
         if nvdim == 1:
-            field.vdim_mapping = dict(zip([field.vdims], valid_mesh.region.dims))
+            field.vdim_mapping = dict(
+                zip([field.vdims], valid_mesh.region.dims, strict=False)
+            )
             with pytest.raises(ValueError):
                 field.mpl.vector()
         else:
             field.vdim_mapping = dict(
-                zip(field.vdims, [*valid_mesh.region.dims, None, None])
+                zip(field.vdims, [*valid_mesh.region.dims, None, None], strict=False)
             )
             field.mpl.vector()
 
@@ -3327,7 +3334,9 @@ def test_mpl_dimension(valid_mesh, nvdim):
             field.mpl()
     else:
         if nvdim == 3:
-            field.vdim_mapping = dict(zip(field.vdims, [*valid_mesh.region.dims, None]))
+            field.vdim_mapping = dict(
+                zip(field.vdims, [*valid_mesh.region.dims, None], strict=True)
+            )
         field.mpl()
 
     plt.close("all")

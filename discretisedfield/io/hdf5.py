@@ -56,7 +56,9 @@ class _MeshIO_HDF5:
                 name.decode("utf-8"): df.Region(
                     p1=data[: region.ndim], p2=data[region.ndim :]
                 )
-                for name, data in zip(h5_mesh["subregion_names"], h5_mesh["subregions"])
+                for name, data in zip(
+                    h5_mesh["subregion_names"], h5_mesh["subregions"], strict=True
+                )
             }
         else:
             subregions = {}
@@ -73,9 +75,7 @@ class _FieldIO_HDF5:
 
     def _to_hdf5(self, filename):
         """Save a single field in a new hdf5 file."""
-        utc_now = datetime.datetime.now(datetime.timezone.utc).isoformat(
-            timespec="seconds"
-        )
+        utc_now = datetime.datetime.now(datetime.UTC).isoformat(timespec="seconds")
         with h5py.File(filename, "w") as f:
             f.attrs["ubermag-hdf5-file-version"] = "0.1"
             f.attrs["discretisedfield.__version__"] = df.__version__
